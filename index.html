@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>LUGOP Visionary Portal</title>
+    <style>
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: #ffffff;
+        }
+        html.dark-mode, html.dark-mode body {
+            background-color: #101418;
+        }
+        iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+            display: block;
+        }
+    </style>
+</head>
+<body>
+
+    <iframe id="portalIframe" src="" allow="geolocation; microphone; camera"></iframe>
+
+    <script>
+        const urlParams = new URLSearchParams(window.location.search);
+        const schoolCode = urlParams.get('school');
+
+        const scriptBaseUrl = "https://script.google.com/macros/s/AKfycbwadJXmnn5_mw-LyDFZwyUinM-jcgShA-JIHy8m2opTU66Sc4i8-HmHAi_lHxOMtfxa/exec";
+
+        let finalScriptUrl = scriptBaseUrl;
+        if (schoolCode) {
+            finalScriptUrl += "?school=" + encodeURIComponent(schoolCode);
+        }
+
+        const iframeEl = document.getElementById('portalIframe');
+        let latestTheme = null;
+
+        function forwardThemeToIframe(theme) {
+            latestTheme = theme;
+            document.documentElement.classList.toggle('dark-mode', theme === 'dark');
+            if (iframeEl && iframeEl.contentWindow) {
+                iframeEl.contentWindow.postMessage({ type: 'LUGOP_SET_THEME', theme: theme }, '*');
+            }
+        }
+
+        window.lugopSetTheme = function(theme) {
+            forwardThemeToIframe(theme);
+        };
+
+        window.addEventListener('message', function(event) {
+            if (event && event.data && event.data.type === 'LUGOP_SET_THEME') {
+                forwardThemeToIframe(event.data.theme);
+            }
+        });
+
+        iframeEl.addEventListener('load', function() {
+            if (latestTheme) {
+                forwardThemeToIframe(latestTheme);
+            }
+        });
+
+        iframeEl.src = finalScriptUrl;
+    </script>
+
+</body>
+</html>
